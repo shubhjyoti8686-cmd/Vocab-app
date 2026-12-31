@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": 6,
+    "word": "Astronomer",
+    "meaning": "A person who studies the stars and space (तारों और अंतरिक्ष का अध्ययन करने वाला व्यक्ति)",
+    "example": "SSC CHSL 15/11/2025 (Shift-1)",
+    "source": "1000143442.jpg"
+  },
+  {
+    "id": 7,
+    "word": "Pandemic",
+    "meaning": "A disease that spreads over a whole country or the world (पूरी दुनिया में फैलने वाली बीमारी)",
+    "example": "SSC CPO 09/12/2025 (Shift-2)",
+    "source": "1000143442.jpg"
+  },
+  {
+    "id": 8,
+    "word": "Pediatrician",
+    "meaning": "A doctor who treats children (बच्चों का डॉक्टर)",
+    "example": "SSC Phase-XIII 24/07/2025 (Shift-1)",
+    "source": "1000143442.jpg"
+  },
+  {
+    "id": 9,
+    "word": "Patrimony",
+    "meaning": "Property inherited from one's father (पिता से मिली संपत्ति)",
+    "example": "SSC Steno 06/08/2025 (Shift-2)",
+    "source": "1000143442.jpg"
+  },
+  {
+    "id": 10,
+    "word": "Bibliophile",
+    "meaning": "A lover of books (पुस्तकों का प्रेमी)",
+    "example": "SSC Steno 06/08/2025 (Shift-1)",
+    "source": "1000143442.jpg"
+  }
+]
+
