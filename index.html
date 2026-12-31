@@ -3,63 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vocab Flashcards</title>
+  <title>One-Word Substitution</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; }
-    .top { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; padding: 10px 12px; background: #111827; border-bottom: 1px solid #1f2937; }
-    .top input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; }
-    .top button { padding: 8px 12px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-    .deck { height: calc(100vh - 58px); overflow-y: auto; scroll-snap-type: y mandatory; }
-    .card { min-height: calc(100vh - 58px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; padding: 24px; border-bottom: 1px solid #1e293b; }
-    .word { font-size: 34px; font-weight: 700; margin-bottom: 12px; }
-    .meaning { font-size: 22px; color: #93c5fd; margin-bottom: 14px; }
-    .example { font-size: 16px; color: #cbd5e1; line-height: 1.5; }
-    .empty { padding: 32px; text-align: center; color: #94a3b8; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #eef2f6; color: #0f172a; }
+    .app { max-width: 540px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #fff; }
+    .header { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+    .title { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 11px; color: #64748b; }
+    .pill { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #e0e7ff; color: #1d4ed8; font-size: 11px; font-weight: 600; }
+    .syncbar { display: flex; gap: 6px; padding: 8px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .syncbar input { flex: 1; font-size: 11px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .syncbar button { font-size: 11px; padding: 6px 10px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; }
+    .stage { flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .meta { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .06em; color: #94a3b8; font-weight: 700; margin-bottom: 10px; }
+    .card { border: 1px solid #e2e8f0; border-radius: 22px; padding: 28px 18px; background: #fff; box-shadow: 0 10px 25px rgba(15,23,42,.06); min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .word { font-size: 30px; font-weight: 800; color: #0f172a; }
+    .root { display: none; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: 600; }
+    .hi { font-size: 16px; font-weight: 600; color: #1e293b; margin-top: 20px; line-height: 1.45; }
+    .en { font-size: 13px; color: #64748b; margin-top: 8px; font-style: italic; line-height: 1.4; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: #cbd5e1; }
+    .dot.active { width: 20px; background: #2563eb; }
+    .footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #fff; }
+    .footer button { padding: 9px 14px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; }
+    #prevBtn { background: #f1f5f9; color: #334155; }
+    #nextBtn { background: #2563eb; color: #fff; }
+    button:disabled { opacity: .45; }
+    .counter { text-align: center; line-height: 1.1; }
+    .counter strong { font-size: 14px; display: block; }
+    .counter span { font-size: 9px; color: #64748b; letter-spacing: .08em; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <input id="urlInput" type="url" value="https://shubhjyoti8686-cmd.github.io/Vocab-app/cards.json" />
-    <button id="syncBtn" type="button">Sync</button>
+  <div class="app">
+    <div class="header">
+      <div class="title">One-Word Substitution</div>
+      <div class="sub">SSC CGL / CHSL / MTS • Root Flashcards</div>
+      <div id="pill" class="pill">Vocabulary Deck</div>
+    </div>
+
+    <div class="syncbar">
+      <input id="urlInput" type="url" value="https://shubhjyoti8686-cmd.github.io/Vocab-app/cards.json" />
+      <button id="syncBtn" type="button">Sync</button>
+    </div>
+
+    <div id="stage" class="stage">
+      <div>
+        <div class="meta">
+          <span id="family">FAMILY • DECK</span>
+          <span>SWIPE →</span>
+        </div>
+        <div class="card">
+          <div id="word" class="word">Loading...</div>
+          <div id="root" class="root"></div>
+          <div id="hi" class="hi"></div>
+          <div id="en" class="en"></div>
+        </div>
+      </div>
+      <div id="dots" class="dots"></div>
+    </div>
+
+    <div class="footer">
+      <button id="prevBtn" type="button">&lt; Prev</button>
+      <div class="counter"><strong id="count">0/0</strong><span>CARDS</span></div>
+      <button id="nextBtn" type="button">Next &gt;</button>
+    </div>
   </div>
-  <div id="deck" class="deck"></div>
 
   <script>
-    const deckEl = document.getElementById("deck");
-    const urlInput = document.getElementById("urlInput");
-    const syncBtn = document.getElementById("syncBtn");
+    let cards = [], i = 0, touchX = 0;
     const KEY = "vocab_live_url";
+    const urlInput = document.getElementById("urlInput");
     urlInput.value = localStorage.getItem(KEY) || urlInput.value;
 
-    function render(cards) {
-      if (!Array.isArray(cards) || !cards.length) {
-        deckEl.innerHTML = '<div class="empty">Abhi cards.json khali hai. upload_portal.html se cards add karke Sync dabayein.</div>';
-        return;
-      }
-      deckEl.innerHTML = cards.map(c => `
-        <section class="card">
-          <div class="word">${c.word || ""}</div>
-          <div class="meaning">${c.meaning || ""}</div>
-          <div class="example">${c.example || ""}</div>
-        </section>
-      `).join("");
+    function render() {
+      if (!cards.length) return;
+      const c = cards[i];
+      document.getElementById("pill").textContent = c.category || "One-Word Substitution";
+      document.getElementById("family").textContent = c.family || `CARD ${i + 1}`;
+      document.getElementById("word").textContent = c.word || "";
+      const root = document.getElementById("root");
+      if (c.root) { root.textContent = c.root; root.style.display = "inline-block"; }
+      else { root.style.display = "none"; }
+      document.getElementById("hi").textContent = c.meaningHi || c.meaning || "";
+      document.getElementById("en").textContent = c.meaningEn || c.example || "";
+      document.getElementById("count").textContent = `${i + 1}/${cards.length}`;
+      document.getElementById("prevBtn").disabled = i === 0;
+      document.getElementById("nextBtn").disabled = i === cards.length - 1;
+      document.getElementById("dots").innerHTML = cards.map((_, idx) =>
+        `<span class="dot ${idx === i ? "active" : ""}"></span>`
+      ).join("");
     }
 
     async function syncCards() {
       const url = urlInput.value.trim();
       localStorage.setItem(KEY, url);
-      deckEl.innerHTML = '<div class="empty">Syncing...</div>';
-      try {
-        const res = await fetch(url + "?t=" + Date.now());
-        const data = await res.json();
-        render(data);
-      } catch {
-        deckEl.innerHTML = '<div class="empty">cards.json load nahi ho paya. URL aur GitHub Pages check karein.</div>';
-      }
+      const res = await fetch(url + "?t=" + Date.now());
+      cards = await res.json();
+      i = 0;
+      render();
     }
 
-    syncBtn.addEventListener("click", syncCards);
+    document.getElementById("syncBtn").onclick = syncCards;
+    document.getElementById("prevBtn").onclick = () => { if (i > 0) { i--; render(); } };
+    document.getElementById("nextBtn").onclick = () => { if (i < cards.length - 1) { i++; render(); } };
+
+    const stage = document.getElementById("stage");
+    stage.addEventListener("touchstart", e => touchX = e.changedTouches[0].clientX, { passive: true });
+    stage.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (dx < -45 && i < cards.length - 1) { i++; render(); }
+      if (dx > 45 && i > 0) { i--; render(); }
+    }, { passive: true });
+
     syncCards();
   </script>
 </body>
