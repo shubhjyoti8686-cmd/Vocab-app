@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocab Flashcards</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; }
+    .top { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; padding: 10px 12px; background: #111827; border-bottom: 1px solid #1f2937; }
+    .top input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; }
+    .top button { padding: 8px 12px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    .deck { height: calc(100vh - 58px); overflow-y: auto; scroll-snap-type: y mandatory; }
+    .card { min-height: calc(100vh - 58px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; padding: 24px; border-bottom: 1px solid #1e293b; }
+    .word { font-size: 34px; font-weight: 700; margin-bottom: 12px; }
+    .meaning { font-size: 22px; color: #93c5fd; margin-bottom: 14px; }
+    .example { font-size: 16px; color: #cbd5e1; line-height: 1.5; }
+    .empty { padding: 32px; text-align: center; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <input id="urlInput" type="url" value="https://shubhjyoti8686-cmd.github.io/Vocab-app/cards.json" />
+    <button id="syncBtn" type="button">Sync</button>
+  </div>
+  <div id="deck" class="deck"></div>
+
+  <script>
+    const deckEl = document.getElementById("deck");
+    const urlInput = document.getElementById("urlInput");
+    const syncBtn = document.getElementById("syncBtn");
+    const KEY = "vocab_live_url";
+    urlInput.value = localStorage.getItem(KEY) || urlInput.value;
+
+    function render(cards) {
+      if (!Array.isArray(cards) || !cards.length) {
+        deckEl.innerHTML = '<div class="empty">Abhi cards.json khali hai. upload_portal.html se cards add karke Sync dabayein.</div>';
+        return;
+      }
+      deckEl.innerHTML = cards.map(c => `
+        <section class="card">
+          <div class="word">${c.word || ""}</div>
+          <div class="meaning">${c.meaning || ""}</div>
+          <div class="example">${c.example || ""}</div>
+        </section>
+      `).join("");
+    }
+
+    async function syncCards() {
+      const url = urlInput.value.trim();
+      localStorage.setItem(KEY, url);
+      deckEl.innerHTML = '<div class="empty">Syncing...</div>';
+      try {
+        const res = await fetch(url + "?t=" + Date.now());
+        const data = await res.json();
+        render(data);
+      } catch {
+        deckEl.innerHTML = '<div class="empty">cards.json load nahi ho paya. URL aur GitHub Pages check karein.</div>';
+      }
+    }
+
+    syncBtn.addEventListener("click", syncCards);
+    syncCards();
+  </script>
+</body>
+</html>
